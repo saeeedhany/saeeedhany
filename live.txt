@@ -1,0 +1,2 @@
+gif: neko
+shift: 0

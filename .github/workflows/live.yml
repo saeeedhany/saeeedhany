@@ -1,0 +1,37 @@
+name: live
+
+on:
+  schedule:
+    - cron: "7 21,22 * * *"
+  push:
+    branches: [main]
+    paths:
+      - live.txt
+      - assets/**
+      - scripts/**
+      - .github/workflows/live.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: sudo apt-get update && sudo apt-get install -y libfribidi0
+      - run: pip install -r scripts/requirements.txt
+      - run: python scripts/live.py
+      - run: scripts/publish.sh "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+        env:
+          TOKEN: ${{ github.token }}
