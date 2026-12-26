@@ -1,1 +1,1 @@
-<img src="assets/gifs/alive.gif" width="300" alt="still alive">
+<img src="assets/gifs/neko.gif" width="100%" alt="neko">
