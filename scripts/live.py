@@ -1,5 +1,7 @@
+import math
 import sys
 from datetime import timedelta
+from random import Random
 
 from hijridate import Gregorian
 from PIL import Image, ImageDraw, ImageFont, ImageSequence, features
@@ -31,6 +33,7 @@ UNDATED = {
     "year", "zoom",
 }
 RAMADAN = 9
+FADE = 500
 MONTHS = [
     "محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة",
     "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة",
@@ -38,15 +41,20 @@ MONTHS = [
 DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 
 
-def written(day, settings):
-    if settings.corner:
-        absent = unknown(settings.corner, FONT)
+def corners(text):
+    labels = []
+    for part in filter(None, (piece.strip() for piece in text.split("|"))):
+        absent = unknown(part, FONT)
         if absent:
             sys.exit(f"The font cannot draw: {' '.join(absent)}")
-        if len(settings.corner) > 18:
-            sys.exit("The corner text is too long. Use 18 letters or fewer.")
-        direction = reading(settings.corner)
-        return settings.corner, direction, 36 if direction == "ltr" else 44
+        if len(part) > 18:
+            sys.exit(f"The corner text is too long. Use 18 letters or fewer: {part}")
+        direction = reading(part)
+        labels.append((part, direction, 36 if direction == "ltr" else 44))
+    return labels
+
+
+def written(day, settings):
     if settings.date == "gregorian":
         return f"{settings.day:%-d %b %Y}", "ltr", 36
     return f"{day.day} {MONTHS[day.month - 1]} {day.year}".translate(DIGITS), "rtl", 44
@@ -83,10 +91,29 @@ def recorded(name):
     return [frame for frame, _ in pairs], [duration for _, duration in pairs]
 
 
-def save(frames, durations, label, target):
-    if label:
-        layer = stamp(frames[0].size, *label)
-        frames = [Image.alpha_composite(layer, frame) for frame in frames]
+def stamped(frames, durations, labels):
+    layers = [stamp(frames[0].size, *label) for label in labels]
+    grain = Image.frombytes("L", frames[0].size, Random(1).randbytes(frames[0].width * frames[0].height))
+    span = sum(durations) / len(layers)
+    result, clock = [], 0
+    for frame, duration in zip(frames, durations):
+        turn = min(int(clock / span), len(layers) - 1)
+        layer = layers[turn]
+        part = 1 - ((turn + 1) * span - clock) / FADE
+        if part > 0 and len(layers) > 1:
+            mask = grain.point(lambda value: 255 if value < part * 255 else 0)
+            layer = Image.composite(layers[(turn + 1) % len(layers)], layer, mask)
+        result.append(Image.alpha_composite(layer, frame))
+        clock += duration
+    return result
+
+
+def save(frames, durations, labels, target):
+    if len(labels) > 1:
+        times = math.ceil(len(labels) * 2500 / sum(durations))
+        frames, durations = frames * times, durations * times
+    if labels:
+        frames = stamped(frames, durations, labels)
     frames = [indexed(frame) for frame in frames]
     target.parent.mkdir(parents=True, exist_ok=True)
     frames[0].save(
@@ -106,8 +133,12 @@ def main():
     if name not in known:
         sys.exit(f"No gif named {name}. Choose one of: {', '.join(known)}")
     frames, durations = SCENES[name](settings) if name in SCENES else recorded(name)
-    label = None if name in UNDATED or (settings.date == "off" and not settings.corner) else written(day, settings)
-    save(frames, durations, label, ROOT / "out" / "live.gif")
+    labels = []
+    if name not in UNDATED:
+        labels = corners(settings.corner)
+        if not labels and settings.date != "off":
+            labels = [written(day, settings)]
+    save(frames, durations, labels, ROOT / "out" / "live.gif")
     print(name, settings.day, day)
 
 

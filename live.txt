@@ -5,4 +5,4 @@ date: hijri
 timezone: Africa/Cairo
 shift: 0
 lantern: on
-corner saeeedhany: Make yours
+corner saeeedhany: Make yours | اعمل واحد باسمك
