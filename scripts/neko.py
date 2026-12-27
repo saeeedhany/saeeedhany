@@ -2,13 +2,13 @@ import json
 import math
 import os
 import urllib.request
-from pathlib import Path
 
 from PIL import Image, ImageDraw
 
 from moon import MONTH, moon_age, moon_disc, moon_surface
+from settings import ROOT
 
-SHEET = Path(__file__).resolve().parent.parent / "assets" / "oneko.gif"
+SHEET = ROOT / "assets" / "oneko.gif"
 GRAY = (139, 138, 132, 255)
 DIM = (98, 97, 92, 255)
 GOLD = (200, 156, 80, 255)
@@ -46,9 +46,9 @@ def place(frame, sprite, x, y):
         frame.alpha_composite(sprite, (max(0, x), max(0, y)), (left, top))
 
 
-def yarn(day):
+def yarn(settings):
     width, height, radius = 1272, 102, 40
-    poses, age, home = cat(3), moon_age(day), 12
+    poses, age, home = cat(3), moon_age(settings), 12
     start, distance = 160, 6 * math.pi * radius
     base = moon_surface(radius)
     frames, durations = [], []
@@ -104,8 +104,7 @@ def yarn(day):
     return frames, durations
 
 
-def contributions():
-    login = os.environ.get("GITHUB_REPOSITORY_OWNER", "saeeedhany")
+def contributions(login):
     body = json.dumps({"query": QUERY, "variables": {"login": login}}).encode()
     headers = {"Authorization": f"Bearer {os.environ['TOKEN']}", "Content-Type": "application/json"}
     request = urllib.request.Request("https://api.github.com/graphql", body, headers)
@@ -115,9 +114,9 @@ def contributions():
     return [sum(day["contributionCount"] for day in week["contributionDays"]) for week in weeks][-53:]
 
 
-def year(day):
+def year(settings):
     width, height = 1272, 104
-    poses, weeks = cat(2), contributions()
+    poses, weeks = cat(2), contributions(settings.login)
     count, busiest = len(weeks), max(max(weeks), 1)
     step = width // count
     heights = [2 + round(36 * math.sqrt(week / busiest)) for week in weeks]

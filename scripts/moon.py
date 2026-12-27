@@ -1,13 +1,12 @@
 import math
 from datetime import datetime, time, timezone
 from functools import lru_cache
-from pathlib import Path
-from zoneinfo import ZoneInfo
 
 from PIL import Image
 
-MOON = Path(__file__).resolve().parent.parent / "assets" / "moon.jpg"
-CAIRO = ZoneInfo("Africa/Cairo")
+from settings import ROOT
+
+MOON = ROOT / "assets" / "moon.jpg"
 NEW_MOON = datetime(2000, 1, 6, 18, 14, tzinfo=timezone.utc)
 MONTH = 29.530588853
 
@@ -17,8 +16,8 @@ def moon_map():
     return Image.open(MOON).convert("L")
 
 
-def moon_age(day):
-    evening = datetime.combine(day, time(21), CAIRO)
+def moon_age(settings):
+    evening = datetime.combine(settings.day, time(21), settings.zone)
     return ((evening - NEW_MOON).total_seconds() / 86400) % MONTH
 
 
@@ -61,9 +60,9 @@ def moon_frame(surface, radius, age):
     return frame
 
 
-def moon(day):
+def moon(settings):
     radius = 59
-    age = moon_age(day)
+    age = moon_age(settings)
     surface = moon_surface(radius)
     steps = 45
     frames = [moon_frame(surface, radius, age + step * MONTH / steps) for step in range(steps)]

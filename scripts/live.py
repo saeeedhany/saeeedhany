@@ -1,20 +1,24 @@
-import os
 import sys
-from datetime import date, datetime, timedelta
-from pathlib import Path
+from datetime import timedelta
 
 from hijridate import Gregorian
 from PIL import Image, ImageDraw, ImageFont, ImageSequence, features
 
-from moon import CAIRO, moon
+import settings as configuration
+from letters import dvd, sand, smash
+from moon import moon
 from neko import yarn, year
+from settings import ROOT
+from space import eaten, hole, lens
 
-ROOT = Path(__file__).resolve().parent.parent
 GIFS = ROOT / "assets" / "gifs"
 FONT = ROOT / "assets" / "fonts" / "ArefRuqaa-Regular.ttf"
 GRAY = (139, 138, 132, 255)
-UNDATED = {"horse", "dvd", "flock", "smash", "year", "wave"}
-DRAWN = {"moon": moon, "yarn": yarn, "year": year}
+SCENES = {
+    "dvd": dvd, "eaten": eaten, "hole": hole, "lens": lens, "moon": moon,
+    "sand": sand, "smash": smash, "yarn": yarn, "year": year,
+}
+UNDATED = {"dvd", "flock", "horse", "smash", "wave", "year"}
 RAMADAN = 9
 MONTHS = [
     "محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة",
@@ -23,34 +27,21 @@ MONTHS = [
 DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 
 
-def read_config():
-    lines = (ROOT / "live.txt").read_text(encoding="utf-8").splitlines()
-    pairs = (line.split(":", 1) for line in lines if ":" in line)
-    config = {key.strip(): value.strip() for key, value in pairs}
-    return os.environ.get("LIVE_GIF") or config["gif"], int(config.get("shift", "0")), config.get("lantern", "on") == "on"
+def written(day, settings):
+    if settings.date == "gregorian":
+        return f"{settings.day:%-d %b %Y}", "ltr", 36
+    return f"{day.day} {MONTHS[day.month - 1]} {day.year}".translate(DIGITS), "rtl", 44
 
 
-def today():
-    override = os.environ.get("LIVE_DATE")
-    if override:
-        return date.fromisoformat(override)
-    return datetime.now(CAIRO).date()
-
-
-def hijri(day, shift):
-    moved = day + timedelta(days=shift)
-    return Gregorian(moved.year, moved.month, moved.day).to_hijri()
-
-
-def stamp(size, text):
+def stamp(size, text, direction, points):
     width, height = size
     scale = width / 1272
-    font = ImageFont.truetype(str(FONT), round(44 * scale), layout_engine=ImageFont.Layout.RAQM)
+    font = ImageFont.truetype(str(FONT), round(points * scale), layout_engine=ImageFont.Layout.RAQM)
     layer = Image.new("RGBA", size)
     draw = ImageDraw.Draw(layer)
     draw.fontmode = "1"
     position = (width - 6 * scale, height - 22 * scale)
-    draw.text(position, text, font=font, fill=GRAY, anchor="rs", direction="rtl", language="ar")
+    draw.text(position, text, font=font, fill=GRAY, anchor="rs", direction=direction)
     return layer
 
 
@@ -73,9 +64,9 @@ def recorded(name):
     return [frame for frame, _ in pairs], [duration for _, duration in pairs]
 
 
-def save(frames, durations, text, target):
-    if text:
-        layer = stamp(frames[0].size, text)
+def save(frames, durations, label, target):
+    if label:
+        layer = stamp(frames[0].size, *label)
         frames = [Image.alpha_composite(layer, frame) for frame in frames]
     frames = [indexed(frame) for frame in frames]
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -88,17 +79,17 @@ def save(frames, durations, text, target):
 def main():
     if not features.check("raqm"):
         sys.exit("Arabic text shaping is not available")
-    name, shift, lantern = read_config()
-    tonight = today()
-    day = hijri(tonight, shift)
-    if lantern and day.month == RAMADAN:
-        name = "ramadan"
-    if name not in DRAWN and not (GIFS / f"{name}.gif").is_file():
-        sys.exit(f"No gif named {name}")
-    text = f"{day.day} {MONTHS[day.month - 1]} {day.year}".translate(DIGITS)
-    frames, durations = DRAWN[name](tonight) if name in DRAWN else recorded(name)
-    save(frames, durations, None if name in UNDATED else text, ROOT / "out" / "live.gif")
-    print(name, day)
+    settings = configuration.read()
+    moved = settings.day + timedelta(days=settings.shift)
+    day = Gregorian(moved.year, moved.month, moved.day).to_hijri()
+    name = "ramadan" if settings.lantern and day.month == RAMADAN else settings.gif
+    known = sorted(SCENES.keys() | {path.stem for path in GIFS.glob("*.gif")})
+    if name not in known:
+        sys.exit(f"No gif named {name}. Choose one of: {', '.join(known)}")
+    frames, durations = SCENES[name](settings) if name in SCENES else recorded(name)
+    label = None if name in UNDATED or settings.date == "off" else written(day, settings)
+    save(frames, durations, label, ROOT / "out" / "live.gif")
+    print(name, settings.day, day)
 
 
 if __name__ == "__main__":

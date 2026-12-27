@@ -1,3 +1,7 @@
 gif: hole
+name: سعيد
+name dvd: saeed
+date: hijri
+timezone: Africa/Cairo
 shift: 0
 lantern: on
