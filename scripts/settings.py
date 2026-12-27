@@ -19,6 +19,7 @@ class Settings:
     day: date
     shift: int
     lantern: bool
+    corner: str
 
 
 def pairs():
@@ -28,7 +29,7 @@ def pairs():
             continue
         key, separator, value = line.partition(":")
         key = " ".join(key.split())
-        if not separator or (key not in KEYS and not key.startswith("name ")):
+        if not separator or (key not in KEYS and not key.startswith(("name ", "corner "))):
             sys.exit(f"live.txt has a line I do not understand: {line}")
         result[key] = value.strip()
     return result
@@ -53,6 +54,7 @@ def read():
         shift = int(found.get("shift") or 0)
     except ValueError:
         sys.exit("shift must be a whole number")
+    corners = {key[7:].lower(): value for key, value in found.items() if key.startswith("corner ")}
     fixed = os.environ.get("LIVE_DATE")
     return Settings(
         gif=gif,
@@ -63,4 +65,5 @@ def read():
         day=date.fromisoformat(fixed) if fixed else datetime.now(zone).date(),
         shift=shift,
         lantern=choice(found, "lantern", ["off", "on"]) == "on",
+        corner=corners.get(login.lower(), ""),
     )

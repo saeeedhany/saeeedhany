@@ -18,6 +18,9 @@ SHADOW = 17
 BEND = 26
 INNER = 2.9
 BANDS = 46
+BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16 + 1 / 32
+GRAIN = np.tile(BAYER, (HEIGHT // 4, WIDTH // 4))
+Y, X = np.mgrid[0:HEIGHT, 0:WIDTH] + 0.5
 HEAT = np.array([0, 0.2, 0.45, 0.7, 0.88, 1])
 GLOW = np.array([
     (60, 22, 12), (110, 42, 20), (196, 92, 36),
@@ -262,3 +265,89 @@ def eaten(settings):
                     draw.rectangle((px, py, px + cell - 1, py + cell - 1), fill=GOLD if done < 0.45 else GRAY)
         frames.append(image)
     return reduced(frames), [600] + [50] * (total - 1)
+
+
+def smooth(value):
+    value = np.clip(value, 0, 1)
+    return value * value * (3 - 2 * value)
+
+
+def glow(light, stops, colors):
+    color = np.stack([np.interp(light, stops, [tone[channel] for tone in colors]) for channel in range(3)], -1)
+    alpha = np.where(light * 1.6 - 0.13 > GRAIN, 255, 0)
+    return Image.fromarray(np.dstack([color, alpha]).astype("uint8"), "RGBA")
+
+
+def sprinkle(draw, field, amount=1):
+    for index, (x, y, size, color) in enumerate(field):
+        if index / len(field) < amount:
+            draw.rectangle((int(x), int(y), int(x) + size - 1, int(y) + size - 1), fill=color)
+
+
+def eclipse(settings):
+    word = fit(settings.name, 62, 660, 66)
+    radius, gap = 33, 74
+    span = radius * 2 + gap + word.width
+    center = (WIDTH - span) / 2 + radius
+    left, top = round(center + radius + gap), round(MIDDLE - word.height / 2)
+    letters = np.zeros((HEIGHT, WIDTH), "uint8")
+    letters[top:top + word.height, left:left + word.width] = np.asarray(word)
+    far = np.hypot(X - center, Y - MIDDLE)
+    turn = np.arctan2(Y - MIDDLE, X - center)
+    random = np.random.default_rng(12)
+    waves = [(k, random.uniform(0, TURN), random.uniform(0.5, 1) / k ** 0.5) for k in (2, 3, 5, 8, 13, 21, 34)]
+    spots = sum(np.sin(X * random.uniform(0.2, 0.6) + Y * random.uniform(-0.6, 0.6) + random.uniform(0, TURN)) for _ in range(6)) / 6
+    field = [star for star in scatter() if abs(star[0] - center) > radius + 40]
+    path = [("in", 62), ("total", 66), ("out", 62), ("rest", 14)]
+    frames, durations = [], []
+    clock = 0
+    for phase, count in path:
+        for index in range(count):
+            part = index / count
+            offset = {"in": 82 * (1 - part), "total": 0, "out": -82 * part, "rest": -200}[phase]
+            if phase == "in":
+                dark = float(smooth((part - 0.72) / 0.28))
+            elif phase == "total":
+                dark = 1
+            else:
+                dark = float(1 - smooth(part / 0.25)) if phase == "out" else 0
+            image, draw = canvas()
+            sprinkle(draw, field, dark)
+            streams = sum(size * np.cos(k * turn + shift + 0.5 * math.sin(clock / 14 + k)) for k, shift, size in waves)
+            reach = np.maximum(far / radius, 1)
+            shine = dark * np.clip(reach ** (-2.7 + 0.9 * np.cos(turn) ** 2) * (0.85 + 0.2 * streams), 0, 1)
+            shine[far < radius] = 0
+            image.alpha_composite(glow(shine, [0, 0.15, 0.45, 1], [(70, 60, 48), (150, 122, 84), (224, 190, 130), (255, 248, 226)]))
+            moon = np.hypot(X - center - offset, Y - MIDDLE) < radius + 0.6
+            sun = (far < radius) & ~moon
+            heat = np.sqrt(np.clip(1 - (far / radius) ** 2, 0, 1)) * 0.75 + 0.25 + spots * 0.12
+            face = np.zeros((HEIGHT, WIDTH, 4), "uint8")
+            for channel, (low, high) in enumerate(((196, 255), (92, 214), (30, 128))):
+                face[..., channel] = np.clip(low + (high - low) * heat, 0, 255)
+            face[..., 3] = np.where(sun, 255, 0)
+            shade = moon & (far < radius)
+            face[shade] = (0, 0, 0, 255)
+            image.alpha_composite(Image.fromarray(face, "RGBA"))
+            bead = (phase == "total" and (index < 5 or index >= count - 5))
+            if bead:
+                side = 1 if index >= count - 5 else -1
+                power = 1 - (min(index, count - 1 - index) / 5)
+                flare = power * np.exp(-np.hypot(X - center - side * radius * 0.95, Y - MIDDLE + 6) / 7)
+                image.alpha_composite(glow(np.clip(flare * 1.7, 0, 1), [0, 0.3, 1], [(200, 150, 80), (255, 226, 160), (255, 255, 250)]))
+            if phase == "total":
+                front = center + radius + (part / 0.3) * (span + 60)
+                back = center + radius + ((part - 0.78) / 0.22) * (span + 60)
+                lit = (X < front) & (X > back) & (letters > 120)
+                near = np.clip(1 - np.abs(X - front) / 90, 0, 1) if part < 0.45 else np.zeros_like(X)
+                tint = np.zeros((HEIGHT, WIDTH, 4), "uint8")
+                for channel, (cold, hot) in enumerate(((200, 255), (166, 240), (104, 206))):
+                    tint[..., channel] = cold + (hot - cold) * near
+                tint[..., 3] = np.where(lit, 255, 0)
+                image.alpha_composite(Image.fromarray(tint, "RGBA"))
+            frames.append(image)
+            durations.append(60)
+            clock += 1
+    durations[-1] = 500
+    start = 62 + 26
+    frames = reduced(frames)
+    return frames[start:] + frames[:start], durations[start:] + durations[:start]

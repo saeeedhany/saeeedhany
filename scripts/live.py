@@ -5,20 +5,31 @@ from hijridate import Gregorian
 from PIL import Image, ImageDraw, ImageFont, ImageSequence, features
 
 import settings as configuration
+from air import fireflies, tea
+from chaos import arnold, critters, weave
 from letters import dvd, sand, smash
+from lettering import reading, unknown
+from light import nile, shadow
+from maths import fourier, zoom
 from moon import moon
 from neko import yarn, year
 from settings import ROOT
-from space import eaten, hole, lens
+from space import eaten, eclipse, hole, lens
+from water import koi
 
 GIFS = ROOT / "assets" / "gifs"
 FONT = ROOT / "assets" / "fonts" / "ArefRuqaa-Regular.ttf"
 GRAY = (139, 138, 132, 255)
 SCENES = {
-    "dvd": dvd, "eaten": eaten, "hole": hole, "lens": lens, "moon": moon,
-    "sand": sand, "smash": smash, "yarn": yarn, "year": year,
+    "arnold": arnold, "critters": critters, "dvd": dvd, "eaten": eaten, "eclipse": eclipse,
+    "fireflies": fireflies, "fourier": fourier, "hole": hole, "koi": koi, "lens": lens,
+    "moon": moon, "nile": nile, "sand": sand, "shadow": shadow, "smash": smash,
+    "tea": tea, "weave": weave, "yarn": yarn, "year": year, "zoom": zoom,
 }
-UNDATED = {"dvd", "flock", "horse", "smash", "wave", "year"}
+UNDATED = {
+    "arnold", "critters", "dvd", "fireflies", "flock", "horse", "koi", "nile", "shadow", "smash", "wave", "weave",
+    "year", "zoom",
+}
 RAMADAN = 9
 MONTHS = [
     "محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة",
@@ -28,6 +39,14 @@ DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 
 
 def written(day, settings):
+    if settings.corner:
+        absent = unknown(settings.corner, FONT)
+        if absent:
+            sys.exit(f"The font cannot draw: {' '.join(absent)}")
+        if len(settings.corner) > 18:
+            sys.exit("The corner text is too long. Use 18 letters or fewer.")
+        direction = reading(settings.corner)
+        return settings.corner, direction, 36 if direction == "ltr" else 44
     if settings.date == "gregorian":
         return f"{settings.day:%-d %b %Y}", "ltr", 36
     return f"{day.day} {MONTHS[day.month - 1]} {day.year}".translate(DIGITS), "rtl", 44
@@ -87,7 +106,7 @@ def main():
     if name not in known:
         sys.exit(f"No gif named {name}. Choose one of: {', '.join(known)}")
     frames, durations = SCENES[name](settings) if name in SCENES else recorded(name)
-    label = None if name in UNDATED or settings.date == "off" else written(day, settings)
+    label = None if name in UNDATED or (settings.date == "off" and not settings.corner) else written(day, settings)
     save(frames, durations, label, ROOT / "out" / "live.gif")
     print(name, settings.day, day)
 
