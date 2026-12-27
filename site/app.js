@@ -52,7 +52,7 @@ class Player {
     } else {
       this.image = new Image();
       this.image.alt = "";
-      this.image.src = `${["moon", "yarn", "year"].includes(id) ? "strips" : "../assets/gifs"}/${id}.gif`;
+      this.image.src = `${["moon", "yarn", "year"].includes(id) ? "site/strips" : "assets/gifs"}/${id}.gif`;
       this.image.addEventListener("load", () => {
         [this.canvas.width, this.canvas.height] = [this.image.naturalWidth, this.image.naturalHeight];
         this.freeze();

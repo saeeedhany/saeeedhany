@@ -6,7 +6,7 @@ const SHADOW = 17;
 const BEND = 26;
 
 const sprites = {};
-for (const [key, source] of Object.entries({ near: "near.webp", wide: "wide.webp", horse: "horse.png", tea: "tea.png" })) {
+for (const [key, source] of Object.entries({ near: "site/near.webp", wide: "site/wide.webp", horse: "site/horse.png", tea: "site/tea.png" })) {
   sprites[key] = new Image();
   sprites[key].src = source;
 }
