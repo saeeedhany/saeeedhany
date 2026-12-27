@@ -11,6 +11,10 @@ on:
       - scripts/**
       - .github/workflows/live.yml
   workflow_dispatch:
+    inputs:
+      preview:
+        description: Name of a gif to build without publishing
+        required: false
 
 permissions:
   contents: write
@@ -32,6 +36,10 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y libfribidi0
       - run: pip install -r scripts/requirements.txt
       - run: python scripts/live.py
-      - run: scripts/publish.sh "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+        env:
+          TOKEN: ${{ github.token }}
+          LIVE_GIF: ${{ inputs.preview }}
+      - if: ${{ !inputs.preview }}
+        run: scripts/publish.sh "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
         env:
           TOKEN: ${{ github.token }}
