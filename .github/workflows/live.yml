@@ -2,7 +2,7 @@ name: live
 
 on:
   schedule:
-    - cron: "7 21,22 * * *"
+    - cron: "7,37 21-23,0-4 * * *"
   push:
     branches: [main]
     paths:

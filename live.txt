@@ -1,2 +1,3 @@
-gif: neko
+gif: moon
 shift: 0
+lantern: on
