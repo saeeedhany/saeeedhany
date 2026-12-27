@@ -1,0 +1,363 @@
+@font-face {
+  font-family: "Aref Ruqaa";
+  src: url("../assets/fonts/ArefRuqaa-Regular.ttf");
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: "Aref Ruqaa";
+  src: url("../assets/fonts/ArefRuqaa-Bold.ttf");
+  font-weight: 700;
+}
+
+@font-face {
+  font-family: "0xProto";
+  src: url("../assets/fonts/0xProto-Bold.ttf");
+  font-weight: 700;
+}
+
+:root {
+  --space: #000;
+  --bone: #d9d5c8;
+  --dust: #9b9991;
+  --ember: #c45c24;
+  --gold: #e0ab5c;
+  --edge: 1.5rem;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  scroll-padding-top: 9rem;
+}
+
+body {
+  background: var(--space);
+  color: var(--dust);
+  font: 400 1.25rem/1.55 "Aref Ruqaa", serif;
+}
+
+header,
+section,
+footer {
+  width: min(100% - 2 * var(--edge), 53rem);
+  margin-inline: auto;
+}
+
+header {
+  padding-block: clamp(4rem, 17vh, 11rem) clamp(2rem, 7vh, 5rem);
+}
+
+h1,
+h2 {
+  color: var(--bone);
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2.2rem, 6.2vw, 4.2rem);
+  line-height: 1.25;
+}
+
+h2 {
+  font-size: 2.1rem;
+  line-height: 1.25;
+  margin-bottom: 0.6rem;
+}
+
+section > p {
+  max-width: 38rem;
+}
+
+a {
+  color: var(--gold);
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+
+#name {
+  width: 5ch;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-bottom: 3px solid var(--ember);
+  border-radius: 0;
+  background: none;
+  color: var(--gold);
+  caret-color: var(--ember);
+  font: inherit;
+  line-height: 1.2;
+  text-align: center;
+}
+
+#trouble {
+  min-height: 1.6em;
+  margin-top: 0.8rem;
+  color: var(--gold);
+}
+
+#stage {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--space);
+  box-shadow: 0 1.5rem 1.5rem var(--space);
+}
+
+.strip {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  aspect-ratio: 1272 / 96;
+  display: grid;
+  align-items: end;
+}
+
+#live {
+  max-width: 100rem;
+  margin-inline: auto;
+}
+
+.strip canvas,
+.strip img {
+  display: block;
+  width: 100%;
+  height: auto;
+  grid-area: 1 / 1;
+}
+
+.date {
+  position: absolute;
+  right: 0.5cqw;
+  bottom: 0.4cqw;
+  color: #8b8a84;
+  font-size: 3.4cqw;
+  line-height: 1.5;
+}
+
+.date[dir="ltr"] {
+  font-size: 2.8cqw;
+}
+
+button {
+  border: 0;
+  background: none;
+  color: var(--gold);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+#pause {
+  position: absolute;
+  right: var(--edge);
+  top: 100%;
+  min-height: 2.75rem;
+  font-size: 1.05rem;
+}
+
+section {
+  padding-top: clamp(5rem, 14vh, 8rem);
+}
+
+fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin-top: 4rem;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+  margin-top: 2rem;
+  font-size: 1.4rem;
+}
+
+nav a {
+  padding-block: 0.35rem;
+}
+
+legend {
+  padding: 0;
+  margin-bottom: 0.75rem;
+  color: var(--bone);
+  font-size: 1.7rem;
+  font-weight: 700;
+}
+
+.scene {
+  display: block;
+  padding-block: 1rem 1.1rem;
+  cursor: pointer;
+}
+
+.scene input {
+  position: absolute;
+  opacity: 0;
+}
+
+.scene .strip {
+  opacity: 0.88;
+  transition: opacity 0.2s;
+}
+
+.scene:hover .strip,
+.scene:has(:checked) .strip {
+  opacity: 1;
+}
+
+.scene:has(:focus-visible) {
+  outline: 2px solid var(--gold);
+  outline-offset: 6px;
+}
+
+.scene p {
+  margin-top: 0.4rem;
+}
+
+.scene b {
+  color: var(--bone);
+  margin-right: 0.35rem;
+}
+
+.scene:has(:checked) b {
+  color: var(--gold);
+  text-decoration: underline;
+  text-decoration-color: var(--ember);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.25em;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1.5rem 2rem;
+  margin-block: 2.5rem;
+}
+
+.fields label {
+  color: var(--bone);
+}
+
+.fields input:not([type="checkbox"]),
+.fields select {
+  display: block;
+  width: 100%;
+  height: 3rem;
+  margin-top: 0.2rem;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid #55534d;
+  border-radius: 0;
+  background: var(--space);
+  color: var(--gold);
+  font: inherit;
+}
+
+.fields ::placeholder {
+  color: #7d7b74;
+}
+
+.tick {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  grid-column: 1 / -1;
+  min-height: 2.75rem;
+}
+
+nav + .tick {
+  width: fit-content;
+  margin-top: 0.75rem;
+  color: var(--bone);
+}
+
+.tick input {
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: var(--ember);
+}
+
+ol {
+  padding-left: 1.6rem;
+}
+
+li {
+  padding-left: 0.4rem;
+  margin-bottom: 1.75rem;
+}
+
+li::marker,
+strong,
+dt {
+  color: var(--bone);
+  font-weight: 700;
+}
+
+.code {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-top: 0.75rem;
+  padding: 1rem 1.2rem;
+  background: #14110e;
+}
+
+pre {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-variant-ligatures: none;
+  color: var(--bone);
+  font: 700 0.92rem/1.7 "0xProto", "Aref Ruqaa", monospace;
+}
+
+code {
+  color: var(--bone);
+  font: 700 0.85em "0xProto", monospace;
+}
+
+.code button {
+  min-width: 4rem;
+  min-height: 1.75rem;
+  text-align: right;
+}
+
+dl {
+  max-width: 38rem;
+}
+
+dt {
+  margin-top: 1.5rem;
+}
+
+dd {
+  margin-left: 0;
+}
+
+footer {
+  padding-block: clamp(5rem, 14vh, 8rem) 4rem;
+  font-size: 1.05rem;
+}
+
+footer p + p {
+  margin-top: 1rem;
+}
