@@ -236,6 +236,11 @@ legend {
   margin-right: 0.35rem;
 }
 
+.scene i {
+  color: #7d7b74;
+  font-style: normal;
+}
+
 .scene:has(:checked) b {
   color: var(--gold);
   text-decoration: underline;
@@ -301,6 +306,23 @@ ol {
 li {
   padding-left: 0.4rem;
   margin-bottom: 1.75rem;
+}
+
+li ol {
+  margin-top: 0.75rem;
+}
+
+li li {
+  margin-bottom: 0.6rem;
+}
+
+#nameless {
+  margin-top: 0.75rem;
+  color: var(--gold);
+}
+
+#nameless:empty {
+  display: none;
 }
 
 li::marker,

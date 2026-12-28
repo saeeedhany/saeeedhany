@@ -145,7 +145,9 @@ function settings() {
   find("config").textContent = lines.join("\n");
   find("line").textContent = `<img src="https://raw.githubusercontent.com/${login}/${login}/live/live.gif" width="100%" alt="${login}">`;
   for (const place of document.querySelectorAll(".login")) place.textContent = login;
-  find("actions").href = `${home}/actions`;
+  for (const link of document.querySelectorAll("#actions, .actions")) link.href = `${home}/actions`;
+  find("nameless").textContent = SCENES.find((scene) => scene.id === chosen).kind === "name"
+    ? "" : `The ${chosen} scene does not show your name. Pick another one above if you want it there.`;
   find("readme").href = `${home}/edit/main/README.md`;
   find("settings").href = `${home}/edit/main/live.txt`;
 }
@@ -185,7 +187,7 @@ for (const scene of SCENES) {
   const row = document.createElement("label");
   row.className = "scene";
   row.dataset.kind = scene.kind;
-  row.innerHTML = `<input type="radio" name="scene" value="${scene.id}"><div class="strip"></div><p><b>${scene.id}</b> ${scene.text}</p>`;
+  row.innerHTML = `<input type="radio" name="scene" value="${scene.id}"><div class="strip"></div><p><b>${scene.id}</b> ${scene.text}${scene.kind === "name" ? "" : " <i>Without your name.</i>"}</p>`;
   const radio = row.querySelector("input");
   radio.checked = scene.id === chosen;
   radio.addEventListener("change", () => {

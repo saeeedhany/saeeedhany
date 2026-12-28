@@ -74,23 +74,35 @@
         <p>If you already have a repository with that name, rename the old one first.</p>
       </li>
       <li>
-        <p>Open the <a id="actions" href="https://github.com/">Actions tab</a> of your copy and enable workflows. If the live workflow is listed as disabled, enable that too.</p>
-      </li>
-      <li>
-        <p>Replace everything in <a id="readme" href="https://github.com/">README.md</a> with this line:</p>
+        <p>Replace everything in <a id="readme" href="https://github.com/">README.md</a> with this line, then commit:</p>
         <div class="code"><pre id="line" tabindex="0"></pre><button type="button" data-copy="line">Copy</button></div>
       </li>
       <li>
         <p>Replace everything in <a id="settings" href="https://github.com/">live.txt</a> with your settings, then commit:</p>
         <div class="code"><pre id="config" tabindex="0"></pre><button type="button" data-copy="config">Copy</button></div>
+        <p id="nameless" role="status"></p>
+      </li>
+      <li>
+        <p>Turn it on. GitHub keeps workflows off in every new copy, so nothing is drawn until you do this:</p>
+        <ol type="a">
+          <li>Open the <a id="actions" href="https://github.com/">Actions tab</a> of your copy and press the green button that enables workflows.</li>
+          <li>Choose <strong>live</strong> in the list on the left. If it says the workflow is disabled, press <strong>Enable workflow</strong>.</li>
+          <li>Press <strong>Run workflow</strong>, then the green <strong>Run workflow</strong> button under it.</li>
+        </ol>
       </li>
     </ol>
-    <p>The strip appears about a minute later. To change the scene, change one word in live.txt.</p>
+    <p>The strip appears a minute or two later. From then on it runs by itself. To change the scene, change one word in live.txt.</p>
   </section>
 
   <section aria-labelledby="wrong">
     <h2 id="wrong">If something looks wrong</h2>
     <dl>
+      <dt>There is no picture, or a broken one</dt>
+      <dd>The workflow has not run yet. Open the <a class="actions" href="https://github.com/">Actions tab</a> of your copy and do the last step above. Committing again is not enough while workflows are off.</dd>
+      <dt>Your profile did not change at all</dt>
+      <dd>Your copy must be public and named <strong class="login">octocat</strong>, exactly like your username. You can rename it in its Settings.</dd>
+      <dt>Your name is missing</dt>
+      <dd>Some scenes have no name in them. Tick <a href="#scenes">Only scenes with my name</a> and pick one of those.</dd>
       <dt>The old picture is still there</dt>
       <dd>GitHub keeps images for about five minutes. Wait, then refresh.</dd>
       <dt>The run failed</dt>
